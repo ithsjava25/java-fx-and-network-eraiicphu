@@ -10,7 +10,7 @@ import javafx.scene.control.ListView;
  */
 public class HelloController {
 
-    private final HelloModel model = new HelloModel(null);
+    private final HelloModel model = new HelloModel(new NtfyConnectionImpl());
     public ListView<NtfyMessageDto> messageView;
 
     @FXML
@@ -22,7 +22,6 @@ public class HelloController {
             messageLabel.setText(model.getGreeting());
         }
         messageView.setItems(model.getMessages());
-        //messageView.setCellFactory();
     }
 
     public void sendMessage(ActionEvent actionEvent) {

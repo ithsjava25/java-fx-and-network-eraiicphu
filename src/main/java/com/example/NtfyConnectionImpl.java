@@ -1,7 +1,6 @@
 package com.example;
 
 import io.github.cdimascio.dotenv.Dotenv;
-import javafx.application.Platform;
 import tools.jackson.databind.ObjectMapper;
 
 import java.io.IOException;
@@ -18,27 +17,30 @@ public class NtfyConnectionImpl implements NtfyConnection {
     private final String hostName;
     private final ObjectMapper mapper = new ObjectMapper();
 
-
     public NtfyConnectionImpl() {
         Dotenv dotenv = Dotenv.load();
-        hostName =Objects.requireNonNull(dotenv.get("HOST_NAME"));
+        hostName = Objects.requireNonNull(dotenv.get("HOST_NAME"));
+    }
+
+    public NtfyConnectionImpl(String hostName) {
+        this.hostName = hostName;
     }
 
     @Override
     public boolean send(String message) {
         HttpRequest httpRequest = HttpRequest.newBuilder()
-                .POST(HttpRequest.BodyPublishers.ofString("Hello World!"))
+                .POST(HttpRequest.BodyPublishers.ofString(message))
                 .header("Cache", "no")
                 .uri(URI.create(hostName + "/mytopic"))
                 .build();
-
         try {
-            var response = http.send(httpRequest, HttpResponse.BodyHandlers.ofString());
+
+            var response = http.send(httpRequest, HttpResponse.BodyHandlers.discarding());
             return true;
         } catch (IOException e) {
             System.out.println("Error sending message");
         } catch (InterruptedException e) {
-            System.out.println("Error sending message");
+            System.out.println("Interruped sending message");
         }
         return false;
     }
@@ -51,11 +53,11 @@ public class NtfyConnectionImpl implements NtfyConnection {
                 .build();
 
         http.sendAsync(httpRequest, HttpResponse.BodyHandlers.ofLines())
-                .thenAccept(response-> response.body()
-                        .map(s-> mapper.readValue(s, NtfyMessageDto.class))
-                        .filter(message->message.event().equals("message"))
+                .thenAccept(response -> response.body()
+                        .map(s ->
+                                mapper.readValue(s, NtfyMessageDto.class))
+                        .filter(message -> message.event().equals("message"))
                         .peek(System.out::println)
                         .forEach(messageHandler));
     }
-
 }

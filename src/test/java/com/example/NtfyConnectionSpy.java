@@ -2,7 +2,7 @@ package com.example;
 
 import java.util.function.Consumer;
 
-public class NtfyConnectionSpy implements NtfyConnection {
+public class NtfyConnectionSpy implements NtfyConnection{
 
     String message;
 
@@ -13,7 +13,7 @@ public class NtfyConnectionSpy implements NtfyConnection {
     }
 
     @Override
-    public void receive(Consumer<NtfyMessageDto> messageHandler){
+    public void receive(Consumer<NtfyMessageDto> messageHandler) {
 
     }
 }
