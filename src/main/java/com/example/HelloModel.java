@@ -1,6 +1,12 @@
 package com.example;
 
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import io.github.cdimascio.dotenv.Dotenv;
+import javafx.application.Platform;
+import javafx.beans.Observable;
+import javafx.collections.FXCollections;
+import javafx.collections.ObservableList;
+import tools.jackson.databind.ObjectMapper;
 
 import java.io.IOException;
 import java.net.URI;
@@ -17,12 +23,17 @@ public class HelloModel {
 
     private final String hostName;
     private final HttpClient http = HttpClient.newHttpClient();
-    private final ArrayList <String> messages = new ArrayList();
+    private final ObjectMapper mapper = new ObjectMapper();
+    private final ObservableList<NtfyMessageDto> messages = FXCollections.observableArrayList();
 
     public HelloModel() {
         Dotenv dotenv = Dotenv.load();
         hostName = Objects.requireNonNull(dotenv.get("HOST_NAME"));
         receiveMessage();
+    }
+
+    public ObservableList<NtfyMessageDto> getMessages() {
+        return messages;
     }
     /**
      * Returns a greeting based on the current Java and JavaFX versions.
@@ -56,8 +67,11 @@ public class HelloModel {
 
         http.sendAsync(httpRequest, HttpResponse.BodyHandlers.ofLines())
                 .thenAccept(response-> response.body()
+                        .map(s-> mapper.readValue(s, NtfyMessageDto.class))
+                        .filter(message->message.event().equals("message"))
                         .peek(System.out::println)
-                        .forEach(s->messages.add(s)));
+                        .forEach(s-> Platform.runLater(()-> messages.add(s))));
     }
 
 }
+
