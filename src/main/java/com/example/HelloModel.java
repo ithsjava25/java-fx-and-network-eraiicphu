@@ -7,6 +7,7 @@ import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
+import java.util.ArrayList;
 import java.util.Objects;
 
 /**
@@ -15,11 +16,13 @@ import java.util.Objects;
 public class HelloModel {
 
     private final String hostName;
-    HttpClient client = HttpClient.newHttpClient();
+    private final HttpClient http = HttpClient.newHttpClient();
+    private final ArrayList <String> messages = new ArrayList();
 
     public HelloModel() {
         Dotenv dotenv = Dotenv.load();
         hostName = Objects.requireNonNull(dotenv.get("HOST_NAME"));
+        receiveMessage();
     }
     /**
      * Returns a greeting based on the current Java and JavaFX versions.
@@ -31,20 +34,30 @@ public class HelloModel {
     }
 
     public void sendMessage() {
-        HttpClient client = HttpClient.newHttpClient();
-
         HttpRequest httpRequest = HttpRequest.newBuilder()
                 .POST(HttpRequest.BodyPublishers.ofString("Hello World!"))
                 .uri(URI.create(hostName + "/mytopic"))
                 .build();
 
         try {
-            var response = client.send(httpRequest, HttpResponse.BodyHandlers.ofString());
+            var response = http.send(httpRequest, HttpResponse.BodyHandlers.ofString());
         } catch (IOException e) {
             System.out.println("Error sending message");
         } catch (InterruptedException e) {
             System.out.println("Error sending message");
         }
+    }
+
+    public void receiveMessage() {
+        HttpRequest httpRequest = HttpRequest.newBuilder()
+                .GET()
+                .uri(URI.create(hostName + "/mytopic/json"))
+                .build();
+
+        http.sendAsync(httpRequest, HttpResponse.BodyHandlers.ofLines())
+                .thenAccept(response-> response.body()
+                        .peek(System.out::println)
+                        .forEach(s->messages.add(s)));
     }
 
 }
