@@ -26,6 +26,9 @@ public class HelloController {
         }
 
         messageView.setItems(model.getMessages());
+
+        // Set the custom chat bubble cell
+        messageView.setCellFactory(listView -> new MessageCell());
     }
 
     @FXML

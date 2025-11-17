@@ -1,7 +1,17 @@
 package com.example;
 
-import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import java.time.Instant;
+import java.time.LocalDateTime;
+import java.time.ZoneId;
 
-@JsonIgnoreProperties(ignoreUnknown = true)
-public record NtfyMessageDto(String id, long time, String event, String topic, String message) {
+public record NtfyMessageDto(
+
+        long time,
+        String event,
+        String topic,
+        String message
+) {
+    public LocalDateTime getLocalTime() {
+        return LocalDateTime.ofInstant(Instant.ofEpochMilli(time * 1000), ZoneId.systemDefault());
+    }
 }
